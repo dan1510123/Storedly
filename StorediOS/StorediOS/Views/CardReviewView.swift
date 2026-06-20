@@ -154,7 +154,34 @@ struct CardReviewView: View {
         }
 
         try? context.save()
+
+        scheduleExpirationReminderIfNeeded(for: card, merchant: normalizedName)
+
         dismiss()
+    }
+
+    /// Schedules a local expiration reminder for the saved card and persists a
+    /// matching `Reminder`. Skipped during UI tests to avoid the system
+    /// permission dialog interfering with automation.
+    private func scheduleExpirationReminderIfNeeded(for card: Card, merchant: String) {
+        let uiTestingArgs = ["UI_TESTING", "UI_TESTING_WITH_CARDS",
+                             "UI_TESTING_MOCK_SCAN", "UI_TESTING_CAMERA_DENIED"]
+        if uiTestingArgs.contains(where: { CommandLine.arguments.contains($0) }) { return }
+
+        guard let expiration = expirationDate else { return }
+        let leadDays = NotificationService.defaultLeadDays
+        let fireDate = Calendar.current.date(byAdding: .day, value: -leadDays, to: expiration) ?? expiration
+
+        Task { @MainActor in
+            guard let notificationId = await NotificationService.scheduleExpirationReminder(
+                merchant: merchant, expiration: expiration
+            ) else { return }
+
+            let reminder = Reminder(fireDate: fireDate, notificationId: notificationId, card: card)
+            context.insert(reminder)
+            card.reminders.append(reminder)
+            try? context.save()
+        }
     }
 
     private func findOrCreateMerchant(named displayName: String) -> Merchant {

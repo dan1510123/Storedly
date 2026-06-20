@@ -80,15 +80,17 @@ struct HomeView: View {
         }
         .onAppear {
             animateTotal()
+            WidgetDataWriter.update(total: actualTotal, count: cards.count)
             if !didPresentMockScan && CommandLine.arguments.contains("UI_TESTING_MOCK_SCAN") {
                 didPresentMockScan = true
                 activeSheet = .review(mockScanResult)
             }
         }
-        // Re-animate whenever the underlying total changes (e.g. cards finish
-        // loading after launch, or a card is added/removed).
+        // Re-animate and refresh the widget whenever the underlying total changes
+        // (e.g. cards finish loading after launch, or a card is added/removed).
         .onChange(of: actualTotal) {
             animateTotal()
+            WidgetDataWriter.update(total: actualTotal, count: cards.count)
         }
     }
 

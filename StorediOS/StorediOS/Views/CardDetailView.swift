@@ -1,9 +1,11 @@
 import SwiftUI
+import UIKit
 
 struct CardDetailView: View {
     let card: Card
     @Environment(\.dismiss) private var dismiss
     @State private var selectedBarcode: Barcode?
+    @State private var didCopyNumber = false
 
     var body: some View {
         NavigationStack {
@@ -12,21 +14,7 @@ struct CardDetailView: View {
                     CardView(card: card, index: 0)
                         .padding(.top, DesignTokens.Spacing.md)
 
-                    if !card.barcodes.isEmpty {
-                        Button {
-                            selectedBarcode = card.barcodes.first
-                        } label: {
-                            Label("Scan at Register", systemImage: "barcode.viewfinder")
-                                .font(.headline)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 16)
-                                .background(DesignTokens.Color.accent)
-                                .foregroundStyle(.white)
-                                .clipShape(Capsule())
-                        }
-                        .padding(.horizontal, DesignTokens.Layout.screenPadding)
-                        .accessibilityIdentifier("card-show-barcode-button")
-                    }
+                    redemptionSection
 
                     detailsCard
 
@@ -46,6 +34,92 @@ struct CardDetailView: View {
                 BarcodeDisplayView(barcode: barcode)
             }
         }
+    }
+
+    // MARK: - Redemption
+
+    @ViewBuilder
+    private var redemptionSection: some View {
+        switch card.redemptionState {
+        case .scannable:
+            Button {
+                selectedBarcode = card.barcodes.first
+            } label: {
+                Label("Scan at Register", systemImage: "barcode.viewfinder")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 16)
+                    .background(DesignTokens.Color.accent)
+                    .foregroundStyle(.white)
+                    .clipShape(Capsule())
+            }
+            .padding(.horizontal, DesignTokens.Layout.screenPadding)
+            .accessibilityIdentifier("card-show-barcode-button")
+
+        case .numberOnly:
+            numberOnlyCard
+
+        case .physicalOnly:
+            physicalOnlyCard
+        }
+    }
+
+    private var numberOnlyCard: some View {
+        VStack(spacing: DesignTokens.Spacing.sm) {
+            Text("Give this number to the cashier")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+
+            Text(card.fullCardNumber ?? "—")
+                .font(.title3.monospaced().weight(.semibold))
+                .multilineTextAlignment(.center)
+                .textSelection(.enabled)
+                .accessibilityIdentifier("card-number-display")
+
+            Button {
+                UIPasteboard.general.string = card.fullCardNumber
+                withAnimation { didCopyNumber = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                    withAnimation { didCopyNumber = false }
+                }
+            } label: {
+                Label(didCopyNumber ? "Copied" : "Copy Number",
+                      systemImage: didCopyNumber ? "checkmark" : "doc.on.doc")
+                    .font(.subheadline.weight(.medium))
+            }
+            .tint(DesignTokens.Color.accent)
+            .accessibilityIdentifier("card-copy-number-button")
+        }
+        .frame(maxWidth: .infinity)
+        .padding(DesignTokens.Spacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .padding(.horizontal, DesignTokens.Layout.screenPadding)
+        .accessibilityIdentifier("card-number-only-view")
+    }
+
+    private var physicalOnlyCard: some View {
+        VStack(spacing: DesignTokens.Spacing.sm) {
+            Image(systemName: "creditcard")
+                .font(.system(size: 32))
+                .foregroundStyle(DesignTokens.Color.accent)
+            Text("Swipe your physical card")
+                .font(.headline)
+            Text("This card has no barcode or saved number. Hand it to the cashier at the register.")
+                .font(.subheadline)
+                .multilineTextAlignment(.center)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(DesignTokens.Spacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(Color(.secondarySystemGroupedBackground))
+        )
+        .padding(.horizontal, DesignTokens.Layout.screenPadding)
+        .accessibilityIdentifier("card-physical-only-view")
     }
 
     // MARK: - Details

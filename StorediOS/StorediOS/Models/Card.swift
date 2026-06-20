@@ -29,6 +29,31 @@ final class Card {
         return String(decrypted.suffix(4))
     }
 
+    /// Full decrypted card number, if one was stored. Used by the number-only
+    /// redemption state where the cashier keys in the number manually.
+    var fullCardNumber: String? {
+        guard let encrypted = encryptedCardNumber,
+              let decrypted = try? EncryptionService.decrypt(encrypted),
+              !decrypted.isEmpty else { return nil }
+        return decrypted
+    }
+
+    /// How this card is redeemed at the register, derived from what data we hold.
+    enum RedemptionState {
+        /// Has a scannable barcode/QR — show the full-brightness scan view.
+        case scannable
+        /// No barcode, but we have the card number — cashier keys it in.
+        case numberOnly
+        /// No barcode and no number — a physical card the user swipes/hands over.
+        case physicalOnly
+    }
+
+    var redemptionState: RedemptionState {
+        if !barcodes.isEmpty { return .scannable }
+        if fullCardNumber != nil { return .numberOnly }
+        return .physicalOnly
+    }
+
     func recomputeBalance() {
         cachedBalance = balanceEvents.reduce(0) { $0 + $1.amountDelta }
     }
