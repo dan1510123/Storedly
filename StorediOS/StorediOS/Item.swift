@@ -1,18 +1,1 @@
-//
-//  Item.swift
-//  StorediOS
-//
-//  Created by Daniel Luo on 6/13/26.
-//
-
-import Foundation
-import SwiftData
-
-@Model
-final class Item {
-    var timestamp: Date
-    
-    init(timestamp: Date) {
-        self.timestamp = timestamp
-    }
-}
+// Replaced by SwiftData models in Models/ — this file is intentionally empty.
