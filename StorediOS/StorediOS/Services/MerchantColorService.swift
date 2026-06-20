@@ -11,6 +11,17 @@ struct MerchantColorService {
         return deterministicColor(for: key)
     }
 
+    /// A top-to-bottom gradient derived from the merchant's base color,
+    /// lightening slightly at the top and deepening at the bottom for depth.
+    static func gradient(for merchantName: String) -> LinearGradient {
+        let base = backgroundColor(for: merchantName)
+        return LinearGradient(
+            colors: [base.adjustBrightness(by: 0.10), base.adjustBrightness(by: -0.12)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
     @MainActor
     static func textColor(for background: Color) -> Color {
         let ui = UIColor(background)
@@ -52,6 +63,15 @@ struct MerchantColorService {
 }
 
 extension Color {
+    /// Lighten (positive) or darken (negative) a color by adjusting its HSB brightness.
+    func adjustBrightness(by amount: Double) -> Color {
+        let ui = UIColor(self)
+        var h: CGFloat = 0, s: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard ui.getHue(&h, saturation: &s, brightness: &b, alpha: &a) else { return self }
+        let newB = min(max(b + CGFloat(amount), 0), 1)
+        return Color(hue: Double(h), saturation: Double(s), brightness: Double(newB), opacity: Double(a))
+    }
+
     init(hex: String) {
         let trimmed = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
         var value: UInt64 = 0

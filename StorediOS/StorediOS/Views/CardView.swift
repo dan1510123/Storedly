@@ -8,13 +8,21 @@ struct CardView: View {
         card.merchant?.displayName ?? "Gift Card"
     }
 
-    private var background: Color {
+    private var baseColor: Color {
         MerchantColorService.backgroundColor(for: merchantName)
+    }
+
+    private var background: LinearGradient {
+        MerchantColorService.gradient(for: merchantName)
     }
 
     @MainActor
     private var foreground: Color {
-        MerchantColorService.textColor(for: background)
+        MerchantColorService.textColor(for: baseColor)
+    }
+
+    private var hasBarcode: Bool {
+        !card.barcodes.isEmpty
     }
 
     private var balanceText: String {
@@ -31,39 +39,65 @@ struct CardView: View {
     }
 
     var body: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: DesignTokens.Layout.cardRadius)
-                .fill(background)
-                .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+        let shape = RoundedRectangle(cornerRadius: DesignTokens.Layout.cardRadius, style: .continuous)
 
-            VStack {
+        ZStack {
+            shape.fill(background)
+
+            // Soft diagonal sheen across the top-left for a glossy, premium feel.
+            shape.fill(
+                LinearGradient(
+                    colors: [.white.opacity(0.22), .clear],
+                    startPoint: .topLeading,
+                    endPoint: .center
+                )
+            )
+
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
                     Text(merchantName)
-                        .font(.headline)
+                        .font(.system(.title3, design: .rounded).weight(.bold))
                         .foregroundStyle(foreground)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .accessibilityIdentifier("card-merchant-\(card.id)")
-                    Spacer()
-                    Text(balanceText)
-                        .font(DesignTokens.Typography.money(20))
-                        .foregroundStyle(foreground)
-                        .accessibilityIdentifier("card-balance-\(card.id)")
+                    Spacer(minLength: 8)
+                    if hasBarcode {
+                        Image(systemName: "barcode")
+                            .font(.system(size: 18, weight: .medium))
+                            .foregroundStyle(foreground.opacity(0.85))
+                    }
                 }
-                Spacer()
+
+                Spacer(minLength: 12)
+
+                Text(balanceText)
+                    .font(DesignTokens.Typography.money(34))
+                    .foregroundStyle(foreground)
+                    .accessibilityIdentifier("card-balance-\(card.id)")
+
+                Spacer(minLength: 12)
+
                 HStack(alignment: .bottom) {
                     Text(lastFourText)
                         .font(.subheadline.monospaced())
-                        .foregroundStyle(foreground.opacity(0.8))
+                        .foregroundStyle(foreground.opacity(0.85))
                         .accessibilityIdentifier("card-last4-\(card.id)")
                     Spacer()
                     Text(expiryText)
-                        .font(.caption)
-                        .foregroundStyle(foreground.opacity(0.8))
+                        .font(.caption.weight(.medium))
+                        .foregroundStyle(foreground.opacity(0.85))
                         .accessibilityIdentifier("card-expiry-\(card.id)")
                 }
             }
-            .padding(20)
+            .padding(22)
         }
         .frame(width: DesignTokens.Layout.cardWidth, height: DesignTokens.Layout.cardHeight)
+        .overlay(
+            shape.strokeBorder(.white.opacity(0.15), lineWidth: 0.5)
+        )
+        .clipShape(shape)
+        .cardShadow()
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("vault-card-\(index)")
     }

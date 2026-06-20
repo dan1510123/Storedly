@@ -28,22 +28,23 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(spacing: 32) {
+                VStack(spacing: DesignTokens.Spacing.lg) {
                     if !cards.isEmpty {
-                        heroTotal
+                        vaultHeader
                         CardStackView(cards: cards)
-                            .padding(.horizontal)
+                            .padding(.horizontal, DesignTokens.Layout.screenPadding)
                             .onTapGesture {
                                 if let first = cards.first {
                                     activeSheet = .cardDetail(first)
                                 }
                             }
                     } else {
-                        EmptyVaultView()
-                            .frame(minHeight: 400)
+                        EmptyVaultView(onScan: { presentImport() })
+                            .frame(minHeight: 440)
                     }
                 }
-                .padding(.top, 24)
+                .padding(.top, DesignTokens.Spacing.sm)
+                .padding(.bottom, DesignTokens.Spacing.xl)
             }
             .background(DesignTokens.Color.canvas.ignoresSafeArea())
             .navigationTitle("Stored")
@@ -51,13 +52,10 @@ struct HomeView: View {
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        if CommandLine.arguments.contains("UI_TESTING_MOCK_SCAN") {
-                            activeSheet = .review(mockScanResult)
-                        } else {
-                            activeSheet = .scanner
-                        }
+                        presentImport()
                     } label: {
                         Image(systemName: "plus")
+                            .font(.body.weight(.semibold))
                     }
                     .accessibilityIdentifier("import-camera-button")
                 }
@@ -87,13 +85,39 @@ struct HomeView: View {
                 activeSheet = .review(mockScanResult)
             }
         }
+        // Re-animate whenever the underlying total changes (e.g. cards finish
+        // loading after launch, or a card is added/removed).
+        .onChange(of: actualTotal) {
+            animateTotal()
+        }
     }
 
-    private var heroTotal: some View {
-        Text(displayedTotal, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
-            .font(DesignTokens.Typography.money(48))
-            .contentTransition(.numericText())
-            .accessibilityIdentifier("vault-hero-total")
+    private func presentImport() {
+        if CommandLine.arguments.contains("UI_TESTING_MOCK_SCAN") {
+            activeSheet = .review(mockScanResult)
+        } else {
+            activeSheet = .scanner
+        }
+    }
+
+    private var vaultHeader: some View {
+        VStack(spacing: DesignTokens.Spacing.xs) {
+            Text("TOTAL VALUE")
+                .font(DesignTokens.Typography.eyebrow)
+                .tracking(1.2)
+                .foregroundStyle(.secondary)
+
+            Text(displayedTotal, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))
+                .font(DesignTokens.Typography.money(52))
+                .contentTransition(.numericText())
+                .accessibilityIdentifier("vault-hero-total")
+
+            Text(cards.count == 1 ? "1 card" : "\(cards.count) cards")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, DesignTokens.Spacing.sm)
     }
 
     private func animateTotal() {
