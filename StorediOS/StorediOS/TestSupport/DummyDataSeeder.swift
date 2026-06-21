@@ -10,14 +10,28 @@ struct DummyDataSeeder {
             ("Amazon",     78.50,  "4412", nil),
             ("Nike",       30.00,  "9901", DateComponents(year: 2025, month: 9)),
             ("Best Buy",  200.00,  "6634", DateComponents(year: 2028, month: 6)),
+            // Extra Starbucks cards → "Starbucks" merchant has 3 cards with
+            // differing expirations (one with none) for the merchant-detail /
+            // "use first" tests. The 2026-03 card is the soonest-to-expire.
+            ("Starbucks",  25.00,  "2200", DateComponents(year: 2026, month: 3)),
+            ("Starbucks",  10.00,  "3050", nil),
         ]
 
+        // Reuse one Merchant instance per name so a merchant can own multiple cards.
+        var merchants: [String: Merchant] = [:]
+        let base = Date.now
         var firstCard: Card?
-        for entry in cards {
-            let merchant = Merchant(displayName: entry.merchant)
-            context.insert(merchant)
+        for (index, entry) in cards.enumerated() {
+            let merchant = merchants[entry.merchant] ?? {
+                let m = Merchant(displayName: entry.merchant)
+                context.insert(m)
+                merchants[entry.merchant] = m
+                return m
+            }()
 
-            let card = Card(addedAt: .now, merchant: merchant)
+            // Distinct, increasing addedAt so the @Query(sort:) order is deterministic
+            // and the first (barcoded) Starbucks card stays at the top of the stack.
+            let card = Card(addedAt: base.addingTimeInterval(Double(index)), merchant: merchant)
             card.cachedBalance = entry.balance
 
             if let comps = entry.expiry {

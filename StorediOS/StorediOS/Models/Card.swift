@@ -54,6 +54,12 @@ final class Card {
         return .physicalOnly
     }
 
+    /// A card whose balance has been fully spent. Derived from the event-sourced
+    /// balance — never a stored flag. Drives the "used" visual treatment.
+    var isUsedUp: Bool {
+        cachedBalance <= 0
+    }
+
     func recomputeBalance() {
         cachedBalance = balanceEvents.reduce(0) { $0 + $1.amountDelta }
     }

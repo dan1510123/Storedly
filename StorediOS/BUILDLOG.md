@@ -38,8 +38,45 @@ Portfolio artifact. Updated as features land.
 - `HomeViewUITests`: empty vault state, card stack render, hero total, screenshot capture via `XCTAttachment`
 - `CardAppearanceUITests`: card element existence, screenshot baseline
 
-### Not yet built (next stages)
-- Add Card flow (Stage 2: Camera/OCR import)
-- Barcode scan view (Stage 3)
-- Expiration reminders + WidgetKit (Stage 4)
-- Balance management, Search, Face ID (Stage 5)
+---
+
+## Stages 2–4 — shipped
+
+- **Stage 2 (Camera/OCR import)**: VisionKit `DataScannerViewController` for live text + barcode, `OCRExtractionService` regex parsing, review screen, encrypted save into the vault stack.
+- **Stage 3 (barcode + card states)**: full-brightness CoreImage barcode display; `Card.redemptionState` → scannable / numberOnly / physicalOnly with matching detail UI.
+- **Stage 4 (reminders + widget)**: `NotificationService` schedules an expiry reminder 7 days out; `WidgetDataWriter` + `StoredWidget/` total-value widget (App Group; one manual Xcode target step documented in `StoredWidget/README.md`).
+
+---
+
+## Stage 5: Balance Management & Polish — 2026-06-20
+
+**Status**: ✅ Builds clean — full suite 72 tests green
+
+### What shipped
+
+**Mark amount spent (US1)**
+- `BalanceService.recordSpend` appends a negative `BalanceEvent`, recomputes the cached balance, and refreshes the widget total — balance stays event-sourced
+- `MarkSpentView` sheet: amount entry + "Used it all", confirm disabled unless `0 < amount ≤ balance`, inline over-balance error
+- `BalanceHistoryView`: reverse-chronological per-card event list
+- `CardView` shows a muted, desaturated treatment + "USED" tag when `Card.isUsedUp`
+
+**Face ID vault lock (US2)**
+- `VaultLockController` (`ObservableObject`): `LAContext.evaluatePolicy(.deviceOwnerAuthentication)` (Face ID/Touch ID + passcode fallback); locks on cold launch and on background-return beyond a 30s grace window
+- Locked state conditionally replaces the vault (not just an overlay) so card data is absent from the accessibility tree; a privacy cover hides content whenever the scene is inactive (app-switcher snapshot safe)
+- Bypassed only under `UI_TESTING*`; `UI_TESTING_LOCKED` forces the lock screen for snapshots; `NSFaceIDUsageDescription` added
+
+**Search (US3)**
+- `.searchable` on the home view; `filteredCards` matches merchant name case/diacritic-insensitively (`localizedStandardContains`); empty-results state; clearing restores the vault
+
+**Merchant detail (US4)**
+- `MerchantGroupingService`: group by merchant, combined balance, soonest-to-expire selection
+- `MerchantDetailView`: paged `TabView` carousel opening on the "Use first" card (soonest expiry), combined-balance header
+
+### Testing
+- `BalanceServiceTests` (spend math, overspend/zero rejection, used-up), `MerchantGroupingServiceTests` (grouping, combined balance, use-first incl. nil)
+- `BalanceManagementUITests`: mark spent + history, used-all tag, overspend block, lock screen hides vault, search filter + empty state, merchant carousel + use-first badge
+- Full regression: 72 tests, 0 failures
+
+### Not yet built
+- StoreKit 2 monetization (5-card free tier → $4.99 unlock) — entitlement placeholder only; tracked separately
+- Card photo capture (`ImageAsset`) — deferred

@@ -6,6 +6,12 @@ struct CardDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selectedBarcode: Barcode?
     @State private var didCopyNumber = false
+    @State private var showingMarkSpent = false
+    @State private var showingMerchant = false
+
+    private var merchantCardCount: Int {
+        card.merchant?.cards.count ?? 0
+    }
 
     var body: some View {
         NavigationStack {
@@ -16,7 +22,15 @@ struct CardDetailView: View {
 
                     redemptionSection
 
+                    markSpentButton
+
+                    if merchantCardCount > 1 {
+                        openMerchantButton
+                    }
+
                     detailsCard
+
+                    BalanceHistoryView(card: card)
 
                     Spacer(minLength: 0)
                 }
@@ -33,7 +47,49 @@ struct CardDetailView: View {
             .fullScreenCover(item: $selectedBarcode) { barcode in
                 BarcodeDisplayView(barcode: barcode)
             }
+            .sheet(isPresented: $showingMarkSpent) {
+                MarkSpentView(card: card)
+            }
+            .sheet(isPresented: $showingMerchant) {
+                if let merchant = card.merchant {
+                    MerchantDetailView(merchant: merchant, cards: merchant.cards)
+                }
+            }
         }
+    }
+
+    // MARK: - Mark spent
+
+    private var markSpentButton: some View {
+        Button {
+            showingMarkSpent = true
+        } label: {
+            Label("Mark Amount Spent", systemImage: "minus.circle")
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 16)
+        }
+        .buttonStyle(.bordered)
+        .tint(DesignTokens.Color.accent)
+        .clipShape(Capsule())
+        .padding(.horizontal, DesignTokens.Layout.screenPadding)
+        .disabled(card.isUsedUp)
+        .accessibilityIdentifier("card-mark-spent-button")
+    }
+
+    private var openMerchantButton: some View {
+        Button {
+            showingMerchant = true
+        } label: {
+            Label("View all \(merchantCardCount) \(card.merchant?.displayName ?? "") cards",
+                  systemImage: "rectangle.stack")
+                .font(.subheadline.weight(.medium))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+        }
+        .tint(DesignTokens.Color.accent)
+        .padding(.horizontal, DesignTokens.Layout.screenPadding)
+        .accessibilityIdentifier("card-open-merchant-button")
     }
 
     // MARK: - Redemption

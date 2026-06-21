@@ -93,6 +93,8 @@ struct CardView: View {
             .padding(22)
         }
         .frame(width: DesignTokens.Layout.cardWidth, height: DesignTokens.Layout.cardHeight)
+        .saturation(card.isUsedUp ? 0 : 1)
+        .opacity(card.isUsedUp ? 0.55 : 1)
         .overlay(
             shape.strokeBorder(.white.opacity(0.15), lineWidth: 0.5)
         )
@@ -100,5 +102,19 @@ struct CardView: View {
         .cardShadow()
         .accessibilityElement(children: .ignore)
         .accessibilityIdentifier("vault-card-\(index)")
+        // Added after the accessibility boundary so XCUITest can address the tag.
+        .overlay(alignment: .topTrailing) {
+            if card.isUsedUp {
+                Text("USED")
+                    .font(.caption2.weight(.bold))
+                    .tracking(0.5)
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(Capsule().fill(.black.opacity(0.55)))
+                    .padding(12)
+                    .accessibilityIdentifier("vault-card-used-tag")
+            }
+        }
     }
 }
