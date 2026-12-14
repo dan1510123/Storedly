@@ -9,7 +9,7 @@
 
 - **[P]**: Can run in parallel (touches different files)
 - **[US1/2/3]**: User story this task belongs to
-- All paths relative to `StorediOS/`
+- All paths relative to `Storedly/`
 
 ---
 
@@ -17,10 +17,10 @@
 
 **Purpose**: Privacy manifest, enum extension, shared value type, launch arg wiring.
 
-- [X] T001 Add `NSCameraUsageDescription` key to `StorediOS/StorediOS/Info.plist` (or Privacy manifest) with copy "Stored uses your camera to scan gift cards."
-- [X] T002 Extend `Barcode.Symbology` enum in `StorediOS/StorediOS/Models/Barcode.swift` with all VisionKit types: `.code93`, `.dataMatrix`, `.ean8`, `.ean13`, `.gs1DataBar`, `.itf14`, `.microPDF417`, `.microQR`, `.upce`, `.unknown`
-- [X] T003 Add `ScanResult` value type struct to a new file `StorediOS/StorediOS/Models/ScanResult.swift` with fields: `merchantName: String`, `rawCardNumber: String`, `balance: Double?`, `expirationDate: Date?`, `barcodes: [(symbology: Barcode.Symbology, value: String)]`
-- [X] T004 Add `UI_TESTING_MOCK_SCAN` and `UI_TESTING_CAMERA_DENIED` launch argument handling in `StorediOS/StorediOS/StorediOSApp.swift` — store as environment flags readable by views
+- [X] T001 Add `NSCameraUsageDescription` key to `Storedly/Storedly/Info.plist` (or Privacy manifest) with copy "Stored uses your camera to scan gift cards."
+- [X] T002 Extend `Barcode.Symbology` enum in `Storedly/Storedly/Models/Barcode.swift` with all VisionKit types: `.code93`, `.dataMatrix`, `.ean8`, `.ean13`, `.gs1DataBar`, `.itf14`, `.microPDF417`, `.microQR`, `.upce`, `.unknown`
+- [X] T003 Add `ScanResult` value type struct to a new file `Storedly/Storedly/Models/ScanResult.swift` with fields: `merchantName: String`, `rawCardNumber: String`, `balance: Double?`, `expirationDate: Date?`, `barcodes: [(symbology: Barcode.Symbology, value: String)]`
+- [X] T004 Add `UI_TESTING_MOCK_SCAN` and `UI_TESTING_CAMERA_DENIED` launch argument handling in `Storedly/Storedly/StoredlyApp.swift` — store as environment flags readable by views
 
 **Checkpoint**: Build passes. `Barcode.Symbology` compiles with new cases. `ScanResult` is importable.
 
@@ -30,8 +30,8 @@
 
 **Purpose**: OCR extraction service — shared by US1 and US3; unit-testable in isolation.
 
-- [X] T005 Create `StorediOS/StorediOS/Services/OCRExtractionService.swift` with `static func extract(from items: [RecognizedItem]) -> ScanResult` — parse `.text` items with Swift Regex for card number (12–19 digit sequences), balance (`$` + digits), expiry (MM/YY or MM/YYYY), merchant (largest non-numeric block); extract `.barCode` items mapping `VNBarcodeSymbology` to `Barcode.Symbology`
-- [X] T006 [P] Write unit tests for `OCRExtractionService` in `StorediOS/StorediOSTests/OCRExtractionServiceTests.swift` — test card number regex, balance regex, expiry regex, merchant heuristic, barcode symbology mapping, empty input, partial input
+- [X] T005 Create `Storedly/Storedly/Services/OCRExtractionService.swift` with `static func extract(from items: [RecognizedItem]) -> ScanResult` — parse `.text` items with Swift Regex for card number (12–19 digit sequences), balance (`$` + digits), expiry (MM/YY or MM/YYYY), merchant (largest non-numeric block); extract `.barCode` items mapping `VNBarcodeSymbology` to `Barcode.Symbology`
+- [X] T006 [P] Write unit tests for `OCRExtractionService` in `Storedly/StoredlyTests/OCRExtractionServiceTests.swift` — test card number regex, balance regex, expiry regex, merchant heuristic, barcode symbology mapping, empty input, partial input
 - [X] T007 Create VisionKit-to-Symbology mapping helper in `OCRExtractionService.swift` — `static func symbology(from: VNBarcodeSymbology) -> Barcode.Symbology` covering all cases in the extended enum
 
 **Checkpoint**: `OCRExtractionServiceTests` pass. Service is callable with mock `RecognizedItem` arrays.
@@ -46,11 +46,11 @@
 
 ### Implementation
 
-- [X] T008 [US1] Create `StorediOS/StorediOS/Views/CardScannerView.swift` as `UIViewControllerRepresentable` wrapping `DataScannerViewController` — configure with `.text` + `.barCode` recognizer types; `Coordinator` implements `DataScannerViewControllerDelegate.dataScanner(_:didAdd:allItems:)` with 0.5s debounce; exposes `onScanResult: (ScanResult) -> Void` and `onManualEntry: () -> Void` closures; shows "Use This Card" and "Enter Manually" action buttons in the scanner UI; reads `UI_TESTING_CAMERA_DENIED` flag to show `scanner-permission-denied-view` instead of live scanner
+- [X] T008 [US1] Create `Storedly/Storedly/Views/CardScannerView.swift` as `UIViewControllerRepresentable` wrapping `DataScannerViewController` — configure with `.text` + `.barCode` recognizer types; `Coordinator` implements `DataScannerViewControllerDelegate.dataScanner(_:didAdd:allItems:)` with 0.5s debounce; exposes `onScanResult: (ScanResult) -> Void` and `onManualEntry: () -> Void` closures; shows "Use This Card" and "Enter Manually" action buttons in the scanner UI; reads `UI_TESTING_CAMERA_DENIED` flag to show `scanner-permission-denied-view` instead of live scanner
 - [X] T009 [US1] Add camera permission pre-check in `CardScannerView` — check `AVCaptureDevice.authorizationStatus(for: .video)` on appear; if `.notDetermined` request permission; if `.denied` or `.restricted` show `scanner-permission-denied-view` with `scanner-open-settings-button` (opens `UIApplication.openSettingsURLString`) and `scanner-enter-manually-button`; if `.authorized` present `DataScannerViewController`
-- [X] T010 [US1] Create `StorediOS/StorediOS/Views/CardReviewView.swift` — `@State` fields initialized from `ScanResult`; editable `TextField` for merchant, card number (masked `•••• XXXX` on blur), balance, expiry; horizontal scroll of read-only barcode chips (`review-barcode-chip-{n}`); `review-save-button` disabled when `merchantName.isEmpty`; `review-cancel-button` dismisses; entitlement guard checks `cards.count >= 5` and shows `review-limit-banner` if exceeded; apply all `accessibilityIdentifier` values from `contracts/ui-contracts.md`; when `UI_TESTING_MOCK_SCAN` is set, initialize with hardcoded `ScanResult(merchantName: "Starbucks", rawCardNumber: "4111111111111111", balance: 45.00, expirationDate: ..., barcodes: [(.code128, "SBX-045-2024")])`
+- [X] T010 [US1] Create `Storedly/Storedly/Views/CardReviewView.swift` — `@State` fields initialized from `ScanResult`; editable `TextField` for merchant, card number (masked `•••• XXXX` on blur), balance, expiry; horizontal scroll of read-only barcode chips (`review-barcode-chip-{n}`); `review-save-button` disabled when `merchantName.isEmpty`; `review-cancel-button` dismisses; entitlement guard checks `cards.count >= 5` and shows `review-limit-banner` if exceeded; apply all `accessibilityIdentifier` values from `contracts/ui-contracts.md`; when `UI_TESTING_MOCK_SCAN` is set, initialize with hardcoded `ScanResult(merchantName: "Starbucks", rawCardNumber: "4111111111111111", balance: 45.00, expirationDate: ..., barcodes: [(.code128, "SBX-045-2024")])`
 - [X] T011 [US1] Implement save action in `CardReviewView` — look up or create `Merchant` by `merchantName` (case-insensitive `#Predicate`); `EncryptionService.encrypt(rawCardNumber)` → `card.encryptedCardNumber`; insert `Card`; insert `Barcode` records; if `balance != nil` insert `BalanceEvent(amountDelta: balance)` and call `card.recomputeBalance()`; `try context.save()`; dismiss sheet → home
-- [X] T012 [US1] Wire import entry point in `StorediOS/StorediOS/Views/HomeView.swift` — add `@State private var showingImport = false`; change existing `vault-add-card-button` toolbar item (or add `import-camera-button` alongside it) to set `showingImport = true`; present `CardScannerView` as `.sheet`; on `onScanResult` transition to `CardReviewView` via `NavigationLink` or secondary sheet; on `onManualEntry` open `CardReviewView` with empty `ScanResult`
+- [X] T012 [US1] Wire import entry point in `Storedly/Storedly/Views/HomeView.swift` — add `@State private var showingImport = false`; change existing `vault-add-card-button` toolbar item (or add `import-camera-button` alongside it) to set `showingImport = true`; present `CardScannerView` as `.sheet`; on `onScanResult` transition to `CardReviewView` via `NavigationLink` or secondary sheet; on `onManualEntry` open `CardReviewView` with empty `ScanResult`
 
 **Checkpoint**: Run `UI_TESTING_MOCK_SCAN` tests — `card-review-view` visible, save works, card appears in vault stack.
 
@@ -64,10 +64,10 @@
 
 ### Implementation
 
-- [X] T013 [US2] Create `StorediOS/StorediOS/Services/BarcodeRenderingService.swift` — `static func image(for barcode: Barcode, targetWidth: CGFloat) -> UIImage?` using CoreImage filters: `CIQRCodeGenerator` for `.qr`, `CIPDF417BarcodeGenerator` for `.pdf417`, `CIAztecCodeGenerator` for `.aztec`, `CIDataMatrixCodeGenerator` for `.dataMatrix`, `CICode128BarcodeGenerator` for all others (Code128, Code39, EAN, UPC, unknown); apply `CIAffineTransform` to scale to `targetWidth` with `CGInterpolationQuality.none`
-- [X] T014 [P] [US2] Create `StorediOS/StorediOS/Views/BarcodeDisplayView.swift` — receives `Barcode`; on appear saves `UIScreen.main.brightness` then sets to `1.0`; on disappear restores; renders `BarcodeRenderingService.image(for:targetWidth:)` as full-width `Image`; shows `barcode-value-label` (raw value) and `barcode-symbology-label` (human-readable name); `barcode-done-button` dismisses; all `accessibilityIdentifier` from contracts
-- [X] T015 [US2] Extend `StorediOS/StorediOS/TestSupport/DummyDataSeeder.swift` to add a `Barcode` record (symbology `.code128`, value `"SBX-045-2024"`) to the first seeded card (Starbucks) so `UI_TESTING_WITH_CARDS` can exercise the barcode display flow
-- [X] T016 [US2] Add barcode display entry point — from card detail or card stack long-press (simplest: add a "Show Barcode" button visible when `card.barcodes.isEmpty == false`); present `BarcodeDisplayView` as `.fullScreenCover`; location: `StorediOS/StorediOS/Views/CardView.swift` or a new `CardDetailView.swift`
+- [X] T013 [US2] Create `Storedly/Storedly/Services/BarcodeRenderingService.swift` — `static func image(for barcode: Barcode, targetWidth: CGFloat) -> UIImage?` using CoreImage filters: `CIQRCodeGenerator` for `.qr`, `CIPDF417BarcodeGenerator` for `.pdf417`, `CIAztecCodeGenerator` for `.aztec`, `CIDataMatrixCodeGenerator` for `.dataMatrix`, `CICode128BarcodeGenerator` for all others (Code128, Code39, EAN, UPC, unknown); apply `CIAffineTransform` to scale to `targetWidth` with `CGInterpolationQuality.none`
+- [X] T014 [P] [US2] Create `Storedly/Storedly/Views/BarcodeDisplayView.swift` — receives `Barcode`; on appear saves `UIScreen.main.brightness` then sets to `1.0`; on disappear restores; renders `BarcodeRenderingService.image(for:targetWidth:)` as full-width `Image`; shows `barcode-value-label` (raw value) and `barcode-symbology-label` (human-readable name); `barcode-done-button` dismisses; all `accessibilityIdentifier` from contracts
+- [X] T015 [US2] Extend `Storedly/Storedly/TestSupport/DummyDataSeeder.swift` to add a `Barcode` record (symbology `.code128`, value `"SBX-045-2024"`) to the first seeded card (Starbucks) so `UI_TESTING_WITH_CARDS` can exercise the barcode display flow
+- [X] T016 [US2] Add barcode display entry point — from card detail or card stack long-press (simplest: add a "Show Barcode" button visible when `card.barcodes.isEmpty == false`); present `BarcodeDisplayView` as `.fullScreenCover`; location: `Storedly/Storedly/Views/CardView.swift` or a new `CardDetailView.swift`
 
 **Checkpoint**: `UI_TESTING_WITH_CARDS` — navigate to Starbucks card barcode → `barcode-display-view` visible, `barcode-image` exists.
 
@@ -92,7 +92,7 @@
 
 **Purpose**: Regression screenshots for all 6 import/barcode flows per quickstart.md.
 
-- [X] T019 Create `StorediOS/StorediOSUITests/ImportScreenshotTests.swift` with 6 test methods:
+- [X] T019 Create `Storedly/StoredlyUITests/ImportScreenshotTests.swift` with 6 test methods:
   - `test01_ImportButtonVisible` — `UI_TESTING`, check `import-camera-button`, screenshot
   - `test02_CameraPermissionDenied` — `UI_TESTING_CAMERA_DENIED`, check `scanner-permission-denied-view`, `scanner-open-settings-button`, `scanner-enter-manually-button`, screenshot
   - `test03_ReviewScreenPrefilled` — `UI_TESTING_MOCK_SCAN`, check `card-review-view`, `review-merchant-field` value contains "Starbucks", `review-barcode-chip-0` exists, screenshot

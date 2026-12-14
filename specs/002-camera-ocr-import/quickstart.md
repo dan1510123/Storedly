@@ -19,7 +19,7 @@
 **Launch**: `UI_TESTING` (empty vault)
 
 ```
-xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreenshotTests/test01_ImportButtonVisible
+xcodebuild test -scheme Storedly -only-testing:StoredlyUITests/ImportScreenshotTests/test01_ImportButtonVisible
 ```
 
 **Expected**: `import-camera-button` exists in the nav bar. Screenshot captured as `01-import-button`.
@@ -31,7 +31,7 @@ xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreensho
 **Launch**: `UI_TESTING_CAMERA_DENIED`
 
 ```
-xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreenshotTests/test02_CameraPermissionDenied
+xcodebuild test -scheme Storedly -only-testing:StoredlyUITests/ImportScreenshotTests/test02_CameraPermissionDenied
 ```
 
 **Expected**: `scanner-permission-denied-view` is visible. `scanner-open-settings-button` exists. `scanner-enter-manually-button` exists.
@@ -43,7 +43,7 @@ xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreensho
 **Launch**: `UI_TESTING_MOCK_SCAN` (injects a `ScanResult` with Starbucks/$45.00/barcode into the review screen directly)
 
 ```
-xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreenshotTests/test03_ReviewScreenPrefilled
+xcodebuild test -scheme Storedly -only-testing:StoredlyUITests/ImportScreenshotTests/test03_ReviewScreenPrefilled
 ```
 
 **Expected**: `card-review-view` is visible. `review-merchant-field` value is "Starbucks". `review-balance-field` value is "45.00". `review-barcode-chip-0` exists. Screenshot captured as `03-review-prefilled`.
@@ -55,7 +55,7 @@ xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreensho
 **Launch**: `UI_TESTING_MOCK_SCAN`
 
 ```
-xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreenshotTests/test04_SaveCardAppearsInVault
+xcodebuild test -scheme Storedly -only-testing:StoredlyUITests/ImportScreenshotTests/test04_SaveCardAppearsInVault
 ```
 
 **Steps**:
@@ -71,7 +71,7 @@ xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreensho
 **Launch**: `UI_TESTING`
 
 ```
-xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreenshotTests/test05_ManualEntryBlankForm
+xcodebuild test -scheme Storedly -only-testing:StoredlyUITests/ImportScreenshotTests/test05_ManualEntryBlankForm
 ```
 
 **Steps**:
@@ -87,7 +87,7 @@ xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreensho
 **Launch**: `UI_TESTING_WITH_CARDS` (uses existing 5-card seed; Starbucks card has a Code128 barcode seeded)
 
 ```
-xcodebuild test -scheme StorediOS -only-testing:StorediOSUITests/ImportScreenshotTests/test06_BarcodeDisplay
+xcodebuild test -scheme Storedly -only-testing:StoredlyUITests/ImportScreenshotTests/test06_BarcodeDisplay
 ```
 
 **Steps**:

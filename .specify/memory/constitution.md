@@ -1,21 +1,21 @@
 <!--
 ## Sync Impact Report
-Version change: (none) → 1.0.0 — initial constitution creation
-Added sections:
-  - Core Principles (I–V)
-  - Monetization & Entitlement Gates
-  - Development Workflow
-  - Governance
-Modified principles: N/A (initial)
-Removed sections: N/A (initial)
-Templates reviewed:
-  - .specify/templates/plan-template.md ✅ (Constitution Check uses dynamic placeholder; no update needed)
-  - .specify/templates/spec-template.md ✅ (no constitution-specific references; no update needed)
-  - .specify/templates/tasks-template.md ✅ (mobile path conventions align with StorediOS/ structure)
+Version change: 1.0.0 → 1.1.0 — MINOR: expands the mandatory portfolio documentation
+requirement to include a current project README.
+Modified principles:
+  - Development Workflow → Development Workflow (README requirement added)
+Added sections: none
+Removed sections: none
+Templates requiring updates:
+  - .specify/templates/plan-template.md ✅ reviewed; dynamic Constitution Check remains aligned
+  - .specify/templates/spec-template.md ✅ reviewed; no principle-specific section required
+  - .specify/templates/tasks-template.md ✅ updated; documentation task now names README.md
+  - .specify/templates/commands/ ⚠ pending; directory is absent in this repository
+  - README.md ✅ added; documents the app, setup, tests, privacy, and widget setup
 Deferred TODOs: none
 -->
 
-# Stored Constitution
+# Storedly Constitution
 
 ## Core Principles
 
@@ -26,7 +26,7 @@ backend. Third-party frameworks MUST NOT be added for networking, persistence, o
 UIKit is permitted only where SwiftUI has documented platform gaps (e.g., `AVCaptureSession`
 for camera input). Any exception requires an explicit constitution amendment.
 
-**Rationale**: Stored is a portfolio piece and App Store submission. Native-only keeps the
+**Rationale**: Storedly is a portfolio piece and App Store submission. Native-only keeps the
 binary lean, guarantees forward compatibility, and demonstrates SwiftUI mastery.
 
 ### II. Privacy & Encryption by Default (NON-NEGOTIABLE)
@@ -93,17 +93,20 @@ V1 ships in this order — each stage MUST be demonstrable before the next begin
 4. Expiration reminders + WidgetKit widget
 5. Balance management + polish (search, Face ID, merchant detail)
 
-A running build write-up MUST be maintained as features land. This write-up is a
-deliverable alongside the app and is part of the portfolio artifact.
+A root `README.md` MUST accurately describe the current app, its setup requirements, primary
+features, test commands, privacy posture, and any manual integration steps. It MUST be updated
+when a feature or requirement changes its user-visible behavior or developer setup. A running
+build write-up MUST also be maintained as features land. Both documents are deliverables alongside
+the app and are part of the portfolio artifact.
 
-Source lives under `StorediOS/` (Xcode project). Design tokens — canvas `#F2F2F7`,
+Source lives under `Storedly/` (Xcode project). Design tokens — canvas `#F2F2F7`,
 accent `#0B6E4F`, card radius 18pt, SF Pro Rounded tabular numerals — MUST be defined
 as named constants and MUST NOT be hardcoded inline.
 
 ## Governance
 
 This constitution supersedes all other practices, preferences, or prior conventions for
-Stored. Any amendment must document: (a) the rationale, (b) impact on in-flight features,
+Storedly. Any amendment must document: (a) the rationale, (b) impact on in-flight features,
 and (c) the version bump type per the policy below.
 
 **Version Policy**:
@@ -115,4 +118,4 @@ As a solo project, the author (Dan Luo, dan1510123@gmail.com) is the sole approv
 amendments. All implementation decisions MUST be verified against this constitution before
 committing.
 
-**Version**: 1.0.0 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-06-13
+**Version**: 1.1.0 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-07-18

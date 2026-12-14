@@ -59,7 +59,7 @@ specs/002-camera-ocr-import/
 ### Source Code
 
 ```text
-StorediOS/StorediOS/
+Storedly/Storedly/
 ├── Models/
 │   └── Barcode.swift              # extend Symbology enum (+10 cases)
 ├── Services/
@@ -71,10 +71,10 @@ StorediOS/StorediOS/
 ├── TestSupport/
 │   └── DummyDataSeeder.swift      # extend: seed barcodes on dummy cards for UI tests
 
-StorediOS/StorediOSTests/
+Storedly/StoredlyTests/
 └── OCRExtractionServiceTests.swift  # unit tests: regex parsing of sample text strings
 
-StorediOS/StorediOSUITests/
+Storedly/StoredlyUITests/
 └── ImportScreenshotTests.swift      # 6 screenshot tests per quickstart.md scenarios
 ```
 

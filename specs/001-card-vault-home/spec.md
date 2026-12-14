@@ -12,7 +12,7 @@
 
 ### User Story 1 - View Gift Card Vault (Priority: P1)
 
-A user opens Stored for the first time and sees their card vault. If they have cards, a vertical overlapping stack is displayed with the total balance shown in a hero count-up animation at the top. If they have no cards, they see a welcoming empty state.
+A user opens Storedly for the first time and sees their card vault. If they have cards, a vertical overlapping stack is displayed with the total balance shown in a hero count-up animation at the top. If they have no cards, they see a welcoming empty state.
 
 **Why this priority**: This is the landing experience — every user sees it on every launch. It must work before any other feature has value.
 

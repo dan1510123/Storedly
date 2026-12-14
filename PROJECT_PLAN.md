@@ -1,4 +1,4 @@
-# Stored — Project Plan
+# Storedly — Project Plan
 
 iOS gift card vault. "Where your forgotten money lives." Solo nights/weekends project, goal is App Store ship + portfolio piece, not revenue.
 

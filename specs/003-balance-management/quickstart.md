@@ -6,25 +6,25 @@ for identifiers and [data-model.md](data-model.md) for the balance/lock state mo
 ## Prerequisites
 
 - Xcode 26, iOS 26.2 simulator (iPhone 17 Pro).
-- Build scheme: `StorediOS`.
+- Build scheme: `Storedly`.
 
 ## Build & test commands
 
 ```sh
 # Build
-xcodebuild build -scheme StorediOS \
+xcodebuild build -scheme Storedly \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 
 # Unit tests (balance math + merchant grouping)
-xcodebuild test -scheme StorediOS \
+xcodebuild test -scheme Storedly \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
-  -only-testing:StorediOSTests/BalanceServiceTests \
-  -only-testing:StorediOSTests/MerchantGroupingServiceTests
+  -only-testing:StoredlyTests/BalanceServiceTests \
+  -only-testing:StoredlyTests/MerchantGroupingServiceTests
 
 # UI / screenshot tests
-xcodebuild test -scheme StorediOS \
+xcodebuild test -scheme Storedly \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' \
-  -only-testing:StorediOSUITests/BalanceManagementUITests
+  -only-testing:StoredlyUITests/BalanceManagementUITests
 ```
 
 ## Scenario 1 — Mark amount spent (US1, P1)

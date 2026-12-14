@@ -6,7 +6,7 @@
 
 ## Summary
 
-Build the foundation of Stored: all six SwiftData models with CryptoKit field-level encryption for card numbers and PINs, a vertical overlapping card stack home screen, a count-up hero total (Reduce Motion aware), merchant brand colors with deterministic HSL fallback for unknowns, contrast-aware card text, and an empty vault state. UI tests are included from the start to enable regression detection and screenshot capture.
+Build the foundation of Storedly: all six SwiftData models with CryptoKit field-level encryption for card numbers and PINs, a vertical overlapping card stack home screen, a count-up hero total (Reduce Motion aware), merchant brand colors with deterministic HSL fallback for unknowns, contrast-aware card text, and an empty vault state. UI tests are included from the start to enable regression detection and screenshot capture.
 
 ## Technical Context
 
@@ -63,8 +63,8 @@ specs/001-card-vault-home/
 ### Source Code
 
 ```text
-StorediOS/StorediOS/
-├── StorediOSApp.swift         ← ModelContainer setup (CloudKit)
+Storedly/Storedly/
+├── StoredlyApp.swift         ← ModelContainer setup (CloudKit)
 ├── Models/
 │   ├── Card.swift
 │   ├── Merchant.swift
@@ -83,12 +83,12 @@ StorediOS/StorediOS/
     ├── CardStackView.swift        ← ZStack overlapping layout
     └── CardView.swift             ← individual card face
 
-StorediOS/StorediOSTests/
+Storedly/StoredlyTests/
 ├── EncryptionServiceTests.swift
 ├── MerchantColorServiceTests.swift
 └── BalanceDerivationTests.swift
 
-StorediOS/StorediOSUITests/
+Storedly/StoredlyUITests/
 ├── HomeViewUITests.swift          ← empty state, card stack, hero total
 └── CardAppearanceUITests.swift    ← merchant colors, contrast, card face layout
 ```
@@ -131,12 +131,12 @@ Key contracts:
 
 ### Testing Strategy
 
-**Unit tests** (`StorediOSTests`):
+**Unit tests** (`StoredlyTests`):
 - `EncryptionService`: round-trip, tamper detection, nil inputs
 - `MerchantColorService`: known merchant lookup, HSL determinism, empty string safety, contrast ratio calculation
 - `BalanceDerivation`: single event, multi-event sum, negative delta, zero balance
 
-**UI tests** (`StorediOSUITests`):
+**UI tests** (`StoredlyUITests`):
 - Empty vault: `vault-empty-state` present, `vault-card-stack` absent
 - Card stack: correct element count, peek layout, card face data
 - Hero total: final value correct after animation settles

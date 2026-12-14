@@ -10,7 +10,7 @@ This guide describes how to validate the feature works end-to-end after implemen
 ## Prerequisites
 
 - Xcode 15+ with iOS 17 Simulator
-- Project opens and builds without errors (`StorediOS.xcodeproj`)
+- Project opens and builds without errors (`Storedly.xcodeproj`)
 - No existing simulator data from prior runs (or reset simulator)
 
 ---
@@ -25,7 +25,7 @@ This guide describes how to validate the feature works end-to-end after implemen
 4. **Expected**: No card stack is shown
 5. **Expected**: An "Add Card" button is visible
 
-**UI Test**: `StorediOSUITests.testEmptyVaultState`
+**UI Test**: `StoredlyUITests.testEmptyVaultState`
 **Accessibility check**: `vault-empty-state` identifier present; `vault-card-stack` absent
 
 ---
@@ -41,7 +41,7 @@ This guide describes how to validate the feature works end-to-end after implemen
 5. **Expected**: Each card shows merchant name (top-left), balance (top-right), last 4 (bottom-left), expiry (bottom-right)
 6. **Expected**: Empty state (`vault-empty-state`) is NOT visible
 
-**UI Test**: `StorediOSUITests.testCardStackRendersWithMultipleCards`
+**UI Test**: `StoredlyUITests.testCardStackRendersWithMultipleCards`
 
 ---
 
@@ -55,7 +55,7 @@ This guide describes how to validate the feature works end-to-end after implemen
 4. Kill and relaunch the app
 5. **Expected**: Animation plays again from $0.00
 
-**UI Test**: `StorediOSUITests.testHeroTotalDisplaysCorrectValue` (validates final value after animation completes)
+**UI Test**: `StoredlyUITests.testHeroTotalDisplaysCorrectValue` (validates final value after animation completes)
 
 ---
 
@@ -83,7 +83,7 @@ This guide describes how to validate the feature works end-to-end after implemen
 4. **Expected**: Xyzzy Coffee card uses a deterministic HSL-derived color
 5. Add a second "Xyzzy Coffee" card; **Expected**: identical background color to the first
 
-**Unit Test**: `StorediOSTests.testMerchantColorServiceKnownMerchant`, `testMerchantColorServiceDeterministicFallback`
+**Unit Test**: `StoredlyTests.testMerchantColorServiceKnownMerchant`, `testMerchantColorServiceDeterministicFallback`
 
 ---
 
@@ -95,7 +95,7 @@ This guide describes how to validate the feature works end-to-end after implemen
 2. Using Xcode's data browser or a debug build that exports the SwiftData store, inspect the raw record
 3. **Expected**: No occurrence of `4111111111111111` or `1234` as plaintext in any stored field
 
-**Unit Test**: `StorediOSTests.testEncryptionServiceRoundTrip`, `testCardNumberNotStoredAsPlaintext`
+**Unit Test**: `StoredlyTests.testEncryptionServiceRoundTrip`, `testCardNumberNotStoredAsPlaintext`
 
 ---
 
@@ -103,15 +103,15 @@ This guide describes how to validate the feature works end-to-end after implemen
 
 ```bash
 xcodebuild test \
-  -project StorediOS/StorediOS.xcodeproj \
-  -scheme StorediOS \
+  -project Storedly/Storedly.xcodeproj \
+  -scheme Storedly \
   -destination 'platform=iOS Simulator,name=iPhone 15 Pro' \
-  -testPlan StorediOSUITests
+  -testPlan StoredlyUITests
 ```
 
 Key test classes:
-- `StorediOSUITests` — end-to-end UI scenarios (uses accessibility identifiers from [ui-contracts.md](contracts/ui-contracts.md))
-- `StorediOSTests` — unit tests for `EncryptionService`, `MerchantColorService`, balance derivation
+- `StoredlyUITests` — end-to-end UI scenarios (uses accessibility identifiers from [ui-contracts.md](contracts/ui-contracts.md))
+- `StoredlyTests` — unit tests for `EncryptionService`, `MerchantColorService`, balance derivation
 
 ---
 

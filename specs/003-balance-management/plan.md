@@ -77,7 +77,7 @@ specs/003-balance-management/
 ### Source Code
 
 ```text
-StorediOS/StorediOS/
+Storedly/Storedly/
 ├── Models/
 │   └── Card.swift                  # add `isUsedUp` / used-state helper (derived; no stored field)
 ├── Services/
@@ -95,16 +95,16 @@ StorediOS/StorediOS/
 │   └── DummyDataSeeder.swift       # extend: seed BalanceEvents + a multi-card merchant
 └── Info.plist                      # add NSFaceIDUsageDescription
 
-StorediOS/StorediOSTests/
+Storedly/StoredlyTests/
 ├── BalanceServiceTests.swift       # spend math, overspend rejection, used-up state
 └── MerchantGroupingServiceTests.swift # grouping + soonest-to-expire selection
 
-StorediOS/StorediOSUITests/
+Storedly/StoredlyUITests/
 └── BalanceManagementUITests.swift  # screenshot tests: mark spent, search, merchant detail, lock screen
 ```
 
 **Structure Decision**: Continues the existing single-target SwiftUI app layout under
-`StorediOS/StorediOS` (Models / Services / Views / TestSupport), matching Stages 1–4. New behavior
+`Storedly/Storedly` (Models / Services / Views / TestSupport), matching Stages 1–4. New behavior
 lands as small focused services (testable in isolation) plus SwiftUI views; no new module or target.
 
 ## Key Implementation Details

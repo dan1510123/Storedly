@@ -10,7 +10,7 @@
 
 ## User Scenarios & Testing *(mandatory)*
 
-This stage turns Stored from a passive vault into a tool people use at the register: it lets
+This stage turns Storedly from a passive vault into a tool people use at the register: it lets
 users record what they spend so balances stay accurate, protects that financial data behind a
 biometric lock, makes a growing vault searchable, and groups multiple cards from the same
 merchant into one place with guidance on which to use first.
