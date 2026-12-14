@@ -48,9 +48,10 @@ final class OCRExtractionServiceTests: XCTestCase {
 
     func testExpiryMMYY() {
         let result = OCRExtractionService.extractFromStrings(["EXP 12/26"])
-        let comps = Calendar.current.dateComponents([.month, .year], from: result.expirationDate!)
+        let comps = Calendar.current.dateComponents([.day, .month, .year], from: result.expirationDate!)
         XCTAssertEqual(comps.month, 12)
         XCTAssertEqual(comps.year, 2026)
+        XCTAssertEqual(comps.day, 31, "MM/YY means valid through the end of the month")
     }
 
     func testExpiryMMYYYY() {

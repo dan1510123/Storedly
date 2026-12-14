@@ -37,6 +37,13 @@ struct DummyDataSeeder {
             if let comps = entry.expiry {
                 card.expirationDate = Calendar.current.date(from: comps)
             }
+            // Opt-in so existing layout-sensitive tests keep their stack
+            // position: Best Buy expires in 5 days → "Expiring Soon" section.
+            if entry.merchant == "Best Buy",
+               CommandLine.arguments.contains("UI_TESTING_EXPIRING_SOON") {
+                card.expirationDate = Calendar.current.date(
+                    byAdding: .day, value: 5, to: Calendar.current.startOfDay(for: .now))
+            }
 
             if let encrypted = try? EncryptionService.encrypt("4111111111111111\(entry.last4)") {
                 card.encryptedCardNumber = encrypted

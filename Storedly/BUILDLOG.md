@@ -80,3 +80,33 @@ Portfolio artifact. Updated as features land.
 ### Not yet built
 - StoreKit 2 monetization (5-card free tier → $4.99 unlock) — entitlement placeholder only; tracked separately
 - Card photo capture (`ImageAsset`) — deferred
+
+---
+
+## Post-Stage 5: Expiry & input polish — 2026-12-13
+
+**Status**: ✅ Builds clean — 60 unit + 32 UI test cases green
+
+### What shipped
+
+**Money input that can't silently fail**
+- `MoneyParser` replaces `Double(text)` in Review, Edit, and Mark Spent. Accepts `$45`, `45,00`, `1,250.50`, `1.250,50`; rejects garbage, negatives, `1.2.3`, and >2 decimals
+- Previously "$45" or "45,00" saved a card with a $0 balance and no warning; now Save/Confirm stays disabled with an inline hint
+
+**Expiry that matches what's printed on the card**
+- OCR'd "MM/YY" now maps to the *last* day of the month (was the 1st — a month early)
+- Stored expirations are normalized to the start of the day; `ExpiryService` owns day math (`daysUntil`, `expiringSoon`, relative labels)
+
+**Reminders**
+- Two reminders (30 and 7 days before) at 9:00 local instead of one at whatever time was stored (often midnight)
+- Review and Edit share one `ReminderScheduler`; edits to date, merchant, or used-up state reschedule; spending a card to $0 cancels its reminders
+
+**Expiring Soon on home**
+- `ExpiringSoonSection` lists cards with a balance expiring in the next 30 days, soonest first; orange when ≤7 days; tap opens the card. Hidden during search and when nothing is due
+
+**Platform**
+- Deployment target lowered from iOS 26.2 to 26.0
+
+### Testing
+- `MoneyParserTests`, `ExpiryServiceTests` (end-of-month, day math, filtering/sorting, 9am fire dates, skipping past lead times); OCR test now asserts end-of-month
+- UI: Expiring Soon section appears and opens the card (`UI_TESTING_EXPIRING_SOON`), absent when nothing is due; unparseable balance blocks Save

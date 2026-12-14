@@ -78,6 +78,12 @@ struct HomeView: View {
                     .frame(minHeight: 440)
             } else {
                 vaultHeader
+                if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
+                    ExpiringSoonSection(cards: ExpiryService.expiringSoon(cards)) { card in
+                        activeSheet = .cardDetail(card)
+                    }
+                    .padding(.horizontal, DesignTokens.Layout.screenPadding)
+                }
                 if filteredCards.isEmpty {
                     searchEmptyState
                 } else {

@@ -143,11 +143,8 @@ struct OCRExtractionService {
                 let yearStr = String(match.2)
                 guard let month = Int(monthStr) else { continue }
                 let year = yearStr.count == 2 ? 2000 + (Int(yearStr) ?? 0) : (Int(yearStr) ?? 0)
-                var comps = DateComponents()
-                comps.month = month
-                comps.year = year
-                comps.day = 1
-                return Calendar.current.date(from: comps)
+                // "MM/YY" means valid through the end of that month.
+                return ExpiryService.endOfMonth(month: month, year: year)
             }
         }
         return nil

@@ -19,6 +19,10 @@ enum BalanceService {
         context.insert(event)
         card.balanceEvents.append(event)
         card.recomputeBalance()
+        // Nothing left to spend, so there's nothing to be reminded about.
+        if card.isUsedUp {
+            ReminderScheduler.cancelAll(for: card, context: context)
+        }
         try? context.save()
 
         refreshWidgetTotal(context: context)

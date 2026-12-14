@@ -176,6 +176,56 @@ final class BalanceManagementUITests: XCTestCase {
     /// Opens the first stack entry (the Starbucks group — multiple cards, so
     /// this lands on the merchant detail pager). Wallet-style stacking covers
     /// each card's center with the card below it, so tap the visible top strip.
+    // MARK: - Expiring soon
+
+    func testExpiringSoonSectionOpensCard() throws {
+        app = XCUIApplication()
+        app.launchArguments = ["UI_TESTING_WITH_CARDS", "UI_TESTING_EXPIRING_SOON"]
+        app.launch()
+
+        let section = app.otherElements["vault-expiring-soon"]
+        XCTAssertTrue(section.waitForExistence(timeout: 8),
+                      "A card expiring in 5 days should surface in Expiring Soon")
+        let row = section.buttons.matching(NSPredicate(format: "label CONTAINS 'Best Buy'")).firstMatch
+        XCTAssertTrue(row.exists)
+        XCTAssertTrue(row.label.contains("Expires in 5 days"), "Row label was: \(row.label)")
+        attach(name: "Expiring Soon")
+
+        row.tap()
+        XCTAssertTrue(app.navigationBars["Best Buy"].waitForExistence(timeout: 6))
+    }
+
+    func testNoExpiringSoonSectionWhenNothingIsDue() throws {
+        app = XCUIApplication()
+        app.launchArguments = ["UI_TESTING_WITH_CARDS"]
+        app.launch()
+
+        XCTAssertTrue(app.otherElements["vault-card-stack"].waitForExistence(timeout: 8))
+        XCTAssertFalse(app.otherElements["vault-expiring-soon"].exists)
+    }
+
+    // MARK: - Balance validation
+
+    func testUnparseableBalanceBlocksSave() throws {
+        app = XCUIApplication()
+        app.launchArguments = ["UI_TESTING_MOCK_SCAN"]
+        app.launch()
+
+        let field = app.textFields["review-balance-field"]
+        XCTAssertTrue(field.waitForExistence(timeout: 8))
+        field.tap()
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8))
+        field.typeText("4.5.5")
+
+        XCTAssertTrue(app.staticTexts["review-balance-invalid-hint"].waitForExistence(timeout: 4))
+        XCTAssertFalse(app.buttons["review-save-button"].isEnabled,
+                       "Save must stay disabled rather than storing a $0 balance")
+
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8))
+        field.typeText("45,50")
+        XCTAssertTrue(app.buttons["review-save-button"].isEnabled, "\"45,50\" is a valid amount")
+    }
+
     private func tapFirstCard() {
         let firstCard = app.otherElements["vault-card-0"]
         XCTAssertTrue(firstCard.waitForExistence(timeout: 4))

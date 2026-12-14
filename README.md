@@ -16,7 +16,9 @@ Storedly is a native iOS gift-card vault for keeping physical and digital gift c
 - Searches cards by merchant name.
 - Protects the vault with Face ID / Touch ID or device-passcode authentication and hides sensitive content while inactive.
 - Encrypts card numbers and PINs at rest with CryptoKit.
-- Schedules expiration reminders and publishes the total value to a companion WidgetKit widget once its Xcode target is added.
+- Surfaces cards with money left that expire within 30 days in an **Expiring Soon** list on the home screen.
+- Accepts balances typed the way people write them (`45`, `$45.00`, `45,00`, `1,250.50`) and blocks saving anything it can't read, rather than storing $0.
+- Schedules expiration reminders 30 and 7 days out at 9am local time (cancelled once a card is used up), and publishes the total value to a companion WidgetKit widget once its Xcode target is added.
 
 ## Built with
 
@@ -30,12 +32,12 @@ Storedly is a native iOS gift-card vault for keeping physical and digital gift c
 ## Requirements
 
 - Xcode 26
-- iOS 26.2 simulator or device
+- iOS 26.0+ simulator or device
 
 ## Run it
 
 1. Open [Storedly.xcodeproj](Storedly/Storedly.xcodeproj) in Xcode.
-2. Choose the `Storedly` scheme and an iOS 26.2 simulator or a connected device.
+2. Choose the `Storedly` scheme and an iOS 26 simulator or a connected device.
 3. Build and run.
 
 The app attempts to use the configured CloudKit container when available and falls back to local SwiftData storage otherwise. To enable CloudKit sync for a signed build, configure the iCloud and CloudKit capabilities in Xcode.
@@ -58,7 +60,7 @@ xcodebuild test -scheme Storedly \
   -only-testing:StoredlyUITests
 ```
 
-The UI test suite supports launch arguments such as `UI_TESTING_WITH_CARDS` to seed an in-memory vault. These test-only modes also bypass biometric evaluation in the simulator.
+The UI test suite supports launch arguments such as `UI_TESTING_WITH_CARDS` to seed an in-memory vault (add `UI_TESTING_EXPIRING_SOON` to make one seeded card expire in 5 days). These test-only modes also bypass biometric evaluation in the simulator.
 
 ## Widget setup
 

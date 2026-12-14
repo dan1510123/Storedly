@@ -18,7 +18,7 @@ struct CardReviewView: View {
         _merchantName = State(initialValue: result.merchantName)
         _rawCardNumber = State(initialValue: result.rawCardNumber)
         _rawPIN = State(initialValue: "")
-        _balanceText = State(initialValue: result.balance.map { String(format: "%.2f", $0) } ?? "")
+        _balanceText = State(initialValue: result.balance.map(MoneyParser.editingText(for:)) ?? "")
         _expirationDate = State(initialValue: result.expirationDate)
         _barcodes = State(initialValue: result.barcodes)
         capturedImageData = result.capturedImageData
@@ -74,6 +74,10 @@ struct CardReviewView: View {
                         Text("Merchant name is required.")
                             .foregroundStyle(.red)
                             .accessibilityIdentifier("review-merchant-required-hint")
+                    } else if isBalanceInvalid {
+                        Text("Enter the balance as an amount, like 45.00.")
+                            .foregroundStyle(.red)
+                            .accessibilityIdentifier("review-balance-invalid-hint")
                     }
                 }
 
@@ -118,7 +122,7 @@ struct CardReviewView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save() }
-                        .disabled(trimmedMerchantName.isEmpty)
+                        .disabled(trimmedMerchantName.isEmpty || isBalanceInvalid)
                         .accessibilityIdentifier("review-save-button")
                 }
             }
@@ -151,16 +155,23 @@ struct CardReviewView: View {
         merchantName.trimmingCharacters(in: .whitespaces)
     }
 
+    /// Balance is optional, but anything typed must parse — never save $0
+    /// because "$45" or "45,00" didn't convert.
+    private var isBalanceInvalid: Bool {
+        let trimmed = balanceText.trimmingCharacters(in: .whitespaces)
+        return !trimmed.isEmpty && MoneyParser.parse(trimmed) == nil
+    }
+
     private func save() {
         // Defensive: the Save button is disabled when the name is empty, but a
         // card must never be created without a merchant.
         let normalizedName = Merchant.normalizeDisplayName(merchantName)
-        guard !normalizedName.isEmpty else { return }
+        guard !normalizedName.isEmpty, !isBalanceInvalid else { return }
 
         let merchant = findOrCreateMerchant(named: normalizedName)
 
         let card = Card(addedAt: .now, merchant: merchant)
-        card.expirationDate = expirationDate
+        card.expirationDate = expirationDate.map { ExpiryService.normalized($0) }
 
         if !rawCardNumber.isEmpty,
            let encrypted = try? EncryptionService.encrypt(rawCardNumber) {
@@ -188,7 +199,7 @@ struct CardReviewView: View {
             card.imageAssets.append(asset)
         }
 
-        if let balanceVal = Double(balanceText), balanceVal > 0 {
+        if let balanceVal = MoneyParser.parse(balanceText), balanceVal > 0 {
             let event = BalanceEvent(amountDelta: balanceVal, note: "Imported balance", card: card)
             context.insert(event)
             card.balanceEvents.append(event)
@@ -197,33 +208,9 @@ struct CardReviewView: View {
 
         try? context.save()
 
-        scheduleExpirationReminderIfNeeded(for: card, merchant: normalizedName)
+        ReminderScheduler.reschedule(for: card, context: context)
 
         dismiss()
-    }
-
-    /// Schedules a local expiration reminder for the saved card and persists a
-    /// matching `Reminder`. Skipped during UI tests to avoid the system
-    /// permission dialog interfering with automation.
-    private func scheduleExpirationReminderIfNeeded(for card: Card, merchant: String) {
-        let uiTestingArgs = ["UI_TESTING", "UI_TESTING_WITH_CARDS",
-                             "UI_TESTING_MOCK_SCAN", "UI_TESTING_CAMERA_DENIED"]
-        if uiTestingArgs.contains(where: { CommandLine.arguments.contains($0) }) { return }
-
-        guard let expiration = expirationDate else { return }
-        let leadDays = NotificationService.defaultLeadDays
-        let fireDate = Calendar.current.date(byAdding: .day, value: -leadDays, to: expiration) ?? expiration
-
-        Task { @MainActor in
-            guard let notificationId = await NotificationService.scheduleExpirationReminder(
-                merchant: merchant, expiration: expiration
-            ) else { return }
-
-            let reminder = Reminder(fireDate: fireDate, notificationId: notificationId, card: card)
-            context.insert(reminder)
-            card.reminders.append(reminder)
-            try? context.save()
-        }
     }
 
     private func findOrCreateMerchant(named displayName: String) -> Merchant {

@@ -7,7 +7,11 @@ struct MarkSpentView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var amountText = ""
 
-    private var amount: Double? { Double(amountText) }
+    private var amount: Double? { MoneyParser.parse(amountText) }
+
+    private var isUnparseable: Bool {
+        !amountText.trimmingCharacters(in: .whitespaces).isEmpty && amount == nil
+    }
 
     private var isOverBalance: Bool {
         guard let amount else { return false }
@@ -37,14 +41,18 @@ struct MarkSpentView: View {
                     }
 
                     Button("Used it all") {
-                        amountText = String(format: "%.2f", card.cachedBalance)
+                        amountText = MoneyParser.editingText(for: card.cachedBalance)
                     }
                     .tint(DesignTokens.Color.accent)
                     .accessibilityIdentifier("mark-spent-used-all-button")
                 } header: {
                     Text("Remaining balance \(balanceText)")
                 } footer: {
-                    if isOverBalance {
+                    if isUnparseable {
+                        Text("Enter an amount like 12.50.")
+                            .foregroundStyle(.red)
+                            .accessibilityIdentifier("mark-spent-invalid-error")
+                    } else if isOverBalance {
                         Text("Amount can't be more than the \(balanceText) balance.")
                             .foregroundStyle(.red)
                             .accessibilityIdentifier("mark-spent-error")
